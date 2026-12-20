@@ -1,0 +1,196 @@
+/* Shared stylesheet for every lesson and reference document.
+   Tufte-inspired: serif text, narrow reading column, citations in the margin. */
+
+:root {
+  --paper: #fffff8;
+  --ink: #111;
+  --muted: #5b5b55;
+  --rule: #d8d6c8;
+  --accent: #a3271f;      /* a deep red for emphasis */
+  --accent-soft: #f5e6e3;
+  --good: #2f6b3a;
+  --good-soft: #e5f0e6;
+  --bad: #8a2a20;
+  --bad-soft: #f6e2df;
+  --panel: #f6f4ea;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Code", Consolas, "SF Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 17px; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.6;
+  counter-reset: sidenote;
+}
+
+article {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 3.5rem 2rem 5rem;
+}
+
+/* The reading column: about 60% of the page, the right margin holds sidenotes */
+article > *:not(.wide) { width: 62%; }
+@media (max-width: 860px) { article > *:not(.wide) { width: 100%; } }
+
+header.lesson-head { margin-bottom: 2.5rem; }
+.kicker {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 0.4rem;
+}
+h1 {
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  margin: 0 0 0.6rem;
+}
+.subtitle {
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--muted);
+  margin: 0;
+}
+h2 {
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.6rem;
+  margin: 2.8rem 0 0.6rem;
+}
+h3 {
+  font-weight: 400;
+  font-size: 1.2rem;
+  margin: 1.8rem 0 0.4rem;
+}
+
+p, li { font-size: 1.05rem; }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 2px; }
+a:hover { color: var(--accent); }
+code, kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel); padding: 0.05em 0.3em; border-radius: 3px; }
+strong { font-weight: 600; }
+
+/* The single most important sentence in a lesson */
+.keyline {
+  font-size: 1.35rem;
+  line-height: 1.45;
+  border-left: 3px solid var(--accent);
+  padding: 0.2rem 0 0.2rem 1.1rem;
+  margin: 1.6rem 0;
+}
+
+/* Sidenotes: numbered, live in the right margin on wide screens, inline on narrow ones */
+.sn-ref { counter-increment: sidenote; }
+.sn-ref::after {
+  content: counter(sidenote);
+  font-family: var(--sans);
+  font-size: 0.65rem;
+  vertical-align: super;
+  color: var(--accent);
+  margin-left: 1px;
+}
+.sidenote {
+  float: right;
+  clear: right;
+  width: 40%;
+  margin-right: -52%;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--muted);
+  position: relative;
+}
+.sidenote::before {
+  content: counter(sidenote) ". ";
+  font-family: var(--sans);
+  color: var(--accent);
+}
+@media (max-width: 860px) {
+  .sidenote { float: none; display: block; width: auto; margin: 0.5rem 0 0.8rem 1rem; }
+}
+
+/* Boxes */
+.box {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1.1rem 1.3rem;
+  margin: 1.6rem 0;
+}
+.box > :first-child { margin-top: 0; }
+.box > :last-child { margin-bottom: 0; }
+.box-label {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+.box.source { border-left: 4px solid var(--accent); }
+.box.ask { background: var(--accent-soft); border-color: #e7c9c3; }
+
+/* Step lists */
+ol.steps { padding-left: 1.3rem; }
+ol.steps li { margin-bottom: 0.5rem; }
+
+/* Buttons and controls, shared by the interactive components */
+button.btn {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+}
+button.btn:hover { background: var(--accent); }
+button.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+button.btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+textarea.answer {
+  width: 100%;
+  min-height: 6rem;
+  font-family: var(--serif);
+  font-size: 1rem;
+  padding: 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fff;
+}
+
+/* Lesson footer navigation */
+nav.lesson-nav {
+  margin-top: 3.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Reference documents: dense, scannable */
+dl.glossary dt { font-weight: 600; margin-top: 1.1rem; }
+dl.glossary dd { margin: 0.15rem 0 0 0; }
+dl.glossary dd .see { font-size: 0.85rem; color: var(--muted); }
+
+@media print {
+  html { font-size: 11pt; }
+  body { background: #fff; }
+  article { padding: 0; max-width: none; }
+  .no-print, button, nav.lesson-nav { display: none !important; }
+  .box { break-inside: avoid; }
+  a { text-decoration: none; }
+}
