@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4: The context window</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+
+<header class="lesson-head">
+  <p class="kicker">The basics of AI · Lesson 4 · about 15 minutes</p>
+  <h1>The context window</h1>
+  <p class="subtitle">The model's only working memory, and why your chatbot "forgets"</p>
+</header>
+
+<p>Everyone who uses AI has seen it: a long chat where the model loses track of something you told it earlier, or a new chat where it doesn't remember you at all. People usually call this a bug. By the end of this lesson you'll be able to explain exactly why it happens, and what to do about it.</p>
+
+<div class="box">
+  <div class="box-label">Warm-up · from memory</div>
+  <div id="warmup"></div>
+</div>
+
+<h2>The model doesn't change while you talk to it</h2>
+
+<p>Start with something you already know. In Lessons <a href="0002-where-the-probabilities-come-from.html">2</a> and <a href="0003-from-autocomplete-to-assistant.html">3</a>, the parameters were set during training. When you chat, training is over and <strong>the dials don't move</strong>. Your conversation doesn't teach the model anything.</p>
+
+<p>So how does it "remember" what you said three messages ago? It re-reads it. Anthropic's API documentation is blunt: "the Messages API is stateless, so you send the full conversation history with each request."<span class="sn-ref"></span><span class="sidenote">Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages">“Using the Messages API”</a>. "Stateless" means the model keeps nothing between requests.</span> Every time you press send, the app sends the <em>whole transcript</em> again, and the model predicts the next reply from it, one token at a time, exactly as in <a href="0001-an-llm-predicts-the-next-token.html">Lesson 1</a>.</p>
+
+<p class="keyline">A model knows two kinds of things: what's frozen in its parameters from training, and what's in front of it right now. The second is the context window.</p>
+
+<h2>What the context window is</h2>
+
+<p>The <strong>context window</strong> is "all the text a language model can reference when generating a response, including the response itself." Anthropic calls it the model's "working memory," different from "the large corpus of data the language model was trained on."<span class="sn-ref"></span><span class="sidenote">Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">“Context windows”</a>.</span></p>
+
+<p>It's measured in tokens, and everything counts: the hidden instructions the app gives the model (the <strong>system prompt</strong>), every message, attached documents and images, results from tools, and the reply being written.<span class="sn-ref"></span><span class="sidenote">Same page: "Everything in the request counts toward the context window: the system prompt, every message… and your tool definitions. The output Claude generates for the turn… counts too."</span> Most current Claude models have a window of 1 million tokens.<span class="sn-ref"></span><span class="sidenote">Same page: "Most Claude models have a 1M-token context window."</span></p>
+
+<p>What happens when it fills up? Through the API, a request that's too long is rejected. Chat apps can instead drop the oldest messages, "first in, first out," or summarize earlier parts of the conversation so it can continue. Anthropic calls the summarizing approach <strong>compaction</strong>.<span class="sn-ref"></span><span class="sidenote">Same page: chat interfaces "can also manage the context window on a rolling 'first in, first out' basis". Compaction "automatically summarizes earlier parts of the conversation."</span> Try both below.</p>
+
+<div class="wide" style="max-width:720px"><div id="ctx"></div></div>
+
+<div class="box">
+  <div class="box-label">Try it · 3 minutes</div>
+  <ol class="steps">
+    <li>Press <em>Next message</em> until the whole conversation has been added. Watch the meter, and watch which message drops out first.</li>
+    <li>Press <em>Ask the final question</em>. Read the answer carefully. Why is it dangerous?</li>
+    <li>Switch <em>When full</em> to <strong>summarize old messages</strong> and run it again. What does the summary keep, and what does it throw away?</li>
+  </ol>
+</div>
+
+<h2>A bigger window isn't the whole answer</h2>
+
+<p>You might think a million tokens means the problem is solved. It isn't, for two reasons.</p>
+
+<p><strong>Context rot.</strong> Anthropic notes that "more context isn't automatically better. As token count grows, accuracy and recall degrade."<span class="sn-ref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic, “Context windows”</a>.</span> Part of the reason is how transformers work: they let every token "attend to every other token," which "results in n² pairwise relationships for n tokens." Double the text and the relationships to keep track of roughly quadruple. Anthropic describes the model as having a limited "attention budget."<span class="sn-ref"></span><span class="sidenote">Anthropic Engineering, <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">“Effective context engineering for AI agents”</a> (Sept 2025).</span></p>
+
+<p><strong>Lost in the middle.</strong> A 2023 study found that "performance is often highest when relevant information occurs at the beginning or end of the input context," and drops when the key fact is buried in the middle, even in models built for long inputs.<span class="sn-ref"></span><span class="sidenote">Liu et al., <a href="https://arxiv.org/abs/2307.03172">“Lost in the Middle: How Language Models Use Long Contexts”</a> (2023). Newer models handle long context better, but the general lesson holds.</span></p>
+
+<p>So the skill isn't "give the model everything." Anthropic's rule of thumb is to find "the smallest possible set of high-signal tokens" that gets the job done.<span class="sn-ref"></span><span class="sidenote"><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">“Effective context engineering”</a>. Choosing what goes into the window is called <strong>context engineering</strong>.</span> In everyday use, that means:</p>
+
+<ul>
+  <li><strong>Long chat going off track?</strong> Start a new one, and paste in a short summary of what matters.</li>
+  <li><strong>One crucial detail?</strong> Restate it near your latest message instead of trusting it to survive from message 3.</li>
+  <li><strong>Huge documents?</strong> Paste the relevant section, not the whole thing, when you can.</li>
+  <li><strong>An app that "remembers you" across chats</strong> isn't changing the model. Since the model is stateless, it must be saving notes and putting them back into the context. (That's my inference from how the API works, not a quote.)</li>
+</ul>
+
+<h2>Check yourself</h2>
+
+<p>Mostly scenarios. Apply the idea; don't just recall it.</p>
+
+<div id="quiz"></div>
+
+<h2>Now explain it</h2>
+
+<div id="explain"></div>
+
+<div class="box source">
+  <div class="box-label">Read next · 10 minutes</div>
+  <p><strong>Primary source:</strong> Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">“Context windows”</a>. Read the first section, "How the context window works," and look at the diagram of turns piling up. It's written for developers, but after this lesson you'll follow it.</p>
+  <p><strong>To go deeper:</strong> <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">“Effective context engineering for AI agents”</a>. It's how the people who build AI agents think about this problem, and a good bridge to the later lesson on tools and agents.</p>
+</div>
+
+<div class="box ask">
+  <div class="box-label">Stuck? Ask your teacher</div>
+  <p>Ask me in the chat. Good questions to try: "If it re-reads everything each turn, doesn't that get expensive?", "How do Claude's Projects or memory features fit into this?", or "Why does attention cost grow with n²?"</p>
+</div>
+
+<nav class="lesson-nav">
+  <span><a href="0003-from-autocomplete-to-assistant.html">← Lesson 3: From autocomplete to assistant</a></span>
+  <span>Reference: <a href="../reference/glossary.html">Glossary</a></span>
+  <span>Next: Lesson 5, why models hallucinate <em>(coming soon)</em></span>
+</nav>
+
+</article>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/context-sim.js"></script>
+<script src="../assets/explain.js"></script>
+<script>
+  Quiz.mount("#warmup", [
+    {
+      q: "In RLHF, what does the preference model learn?",
+      options: [
+        "The next word in web text",
+        "Rules typed in by the engineers",
+        "Which responses people would rank higher",
+        "How to search the internet fast"
+      ],
+      answer: 2,
+      hint: "Lesson 3: what were you doing in the 'be the labeler' exercise?",
+      why: "It learns to predict people's rankings, and it then serves as the automatic judge during reinforcement learning."
+    },
+    {
+      q: "What does backpropagation do during training?",
+      options: [
+        "Nudges every parameter toward the answer",
+        "Splits text into tokens for reading",
+        "Picks the next token at random",
+        "Ranks responses from best to worst"
+      ],
+      answer: 0,
+      hint: "Lesson 2: the compare-and-nudge step.",
+      why: "After each guess, it works out how to adjust every parameter so the right word becomes more likely."
+    }
+  ]);
+
+  ContextSim.mount("#ctx", {
+    budget: 60,
+    messages: [
+      { role: "user", text: "Hi! I'm Sam. Quick heads-up: I'm allergic to peanuts.", tokens: 14, key: true },
+      { role: "assistant", text: "Thanks, Sam, noted. How can I help today?", tokens: 9 },
+      { role: "user", text: "I'm planning a hiking trip next weekend.", tokens: 8 },
+      { role: "assistant", text: "Great! Where are you heading, and for how long?", tokens: 9 },
+      { role: "user", text: "Two days in the mountains, about 15 km a day.", tokens: 10 },
+      { role: "assistant", text: "Pack layers, 2–3 litres of water a day, and a paper map.", tokens: 11 },
+      { role: "user", text: "What about the weather? It might rain.", tokens: 8 },
+      { role: "assistant", text: "Bring a waterproof jacket and keep your phone in a dry bag.", tokens: 11 }
+    ],
+    summary: { text: "Sam, allergic to peanuts, is planning a two-day mountain hike.", tokens: 10 },
+    probe: {
+      text: "Can you suggest a high-energy trail snack for me?",
+      tokens: 9,
+      withKey: "Since you're allergic to peanuts, try dried fruit with pumpkin seeds, or an oat bar labelled peanut-free.",
+      withoutKey: "Classic trail mix is perfect: peanuts, raisins and chocolate. Lots of energy per gram!"
+    }
+  });
+
+  Quiz.mount("#quiz", [
+    {
+      q: "You tell a chatbot your name, open a brand-new chat, and it doesn't know you. Why? (Assume no memory feature.)",
+      options: [
+        "Short names are hard to store",
+        "The new chat has empty context",
+        "The model forgets after each hour",
+        "Privacy filters delete names from parameters"
+      ],
+      answer: 1,
+      hint: "Where did your name live: in the parameters, or in the context?",
+      why: "Your name was only ever in that chat's context. A new chat starts with a fresh, empty context, and the parameters never changed."
+    },
+    {
+      q: "Which of these does NOT count toward the context window?",
+      options: [
+        "The model's own response text",
+        "A PDF you attached earlier",
+        "The text used in pretraining",
+        "Tool results returned during chat"
+      ],
+      answer: 2,
+      hint: "Two kinds of knowledge: frozen in the parameters, and in front of it right now.",
+      why: "Pretraining text shaped the parameters, but it isn't in the window. Everything sent in the request, plus the reply, is."
+    },
+    {
+      q: "You paste in a 300-page contract. The key clause is on page 150. Which risk is best documented?",
+      options: [
+        "The model refuses long legal documents",
+        "The clause gets added to parameters",
+        "Temperature rises as the input grows",
+        "Middle details are recalled less reliably"
+      ],
+      answer: 3,
+      hint: "Remember the 2023 study on long contexts.",
+      why: "The 'lost in the middle' study found information in the middle of a long input is used less reliably than information at the start or end. Quote the clause near your question instead."
+    },
+    {
+      q: "A long chat has started going off track. What's the best fix?",
+      options: [
+        "Start fresh with a concise summary",
+        "Paste the whole chat in twice",
+        "Raise the temperature to maximum value",
+        "Ask it to remember harder now"
+      ],
+      answer: 0,
+      hint: "The smallest set of high-signal tokens.",
+      why: "A fresh chat with a tight summary removes the clutter (context rot) and puts what matters right in view."
+    },
+    {
+      q: "How could a model know about an article published yesterday?",
+      options: [
+        "Its weights get updated each night",
+        "Training keeps running after it ships",
+        "Only if it's placed in context",
+        "Tokenizers learn new words each day"
+      ],
+      answer: 2,
+      hint: "Are the parameters still changing after training ends?",
+      why: "Training finished long before yesterday. New information can only reach the model through the context, for example by pasting it in or by a search tool adding it. That's the topic of a later lesson."
+    }
+  ]);
+
+  Explain.mount("#explain", {
+    key: "0004",
+    prompt: "A coworker says: <em>“I told the AI all my project details an hour ago, and now it acts like it never heard them. Is it broken?”</em> Explain what's going on and what to do, in four or five sentences.",
+    checklist: [
+      "The model <strong>doesn't learn</strong> during a chat. Its parameters are fixed.",
+      "It \"remembers\" only by <strong>re-reading the whole conversation</strong> each turn: the context window, its working memory.",
+      "The window has a <strong>limit</strong>. When it fills up, old messages may be dropped or summarized.",
+      "Even before it's full, long contexts get <strong>less reliable</strong> (context rot, lost in the middle).",
+      "<strong>Fix:</strong> restate key details, or start a new chat with a concise summary."
+    ],
+    model: "It's not broken. It just can't see those details any more. The model doesn't learn while you chat. Each time you send a message, the whole conversation is sent to it again, and that transcript, the context window, is its only memory. The window has a size limit, so in a long chat the oldest parts can get dropped or squashed into a summary. Even before that, models get worse at using details buried in a lot of text. So restate the important details, or start a fresh chat with a tight summary at the top."
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary: The basics of AI</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+
+<header class="lesson-head">
+  <p class="kicker">The basics of AI · Reference</p>
+  <h1>Glossary</h1>
+  <p class="subtitle">The words every lesson uses, and the plain-English way to say each one</p>
+</header>
+
+<p>This list grows with each lesson. Every lesson uses these terms with exactly these meanings. Definitions follow the <a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary</a> and <a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown</a>, rephrased for explaining out loud.</p>
+
+<dl class="glossary">
+
+  <dt>Large language model (LLM)</dt>
+  <dd>A mathematical function that takes text and gives a probability to every possible next token. "Large" refers to its huge number of parameters. Claude and ChatGPT are built on LLMs.
+    <br><span class="see">Say it: "a giant next-word predictor." · <a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a></span></dd>
+
+  <dt>Token</dt>
+  <dd>The unit of text a model reads and writes: a whole word, part of a word, a character, or a byte. In English it averages a few characters. Usage, limits and prices are all counted in tokens.
+    <br><span class="see">Say it: "word pieces." · <a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a></span></dd>
+
+  <dt>Tokenizer</dt>
+  <dd>The fixed rulebook that splits text into tokens. It differs between models, so the same text can be a different number of tokens on different models.
+    <br><span class="see">Try one: <a href="https://tiktokenizer.vercel.app/">Tiktokenizer</a> · <a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a></span></dd>
+
+  <dt>Next-token prediction</dt>
+  <dd>The one thing an LLM does: given all the text so far, score every possible next token.
+    <br><span class="see"><a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a></span></dd>
+
+  <dt>Generation loop</dt>
+  <dd>How a whole answer gets made: <strong>predict</strong> probabilities, <strong>pick</strong> a token, <strong>append</strong> it to the text, <strong>repeat</strong> until a stop token.
+    <br><span class="see"><a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a></span></dd>
+
+  <dt>Sampling</dt>
+  <dd>Choosing the next token at random, weighted by its probability, rather than always taking the top one. It makes text sound more natural, and it's why the same prompt can give different answers.
+    <br><span class="see"><a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a></span></dd>
+
+  <dt>Temperature</dt>
+  <dd>A setting that controls how adventurous sampling is. Low means it sticks to the most likely tokens. High means unlikely tokens get picked more often. It changes how the model picks, not what it knows. Even at 0, output isn't guaranteed to be identical every time.
+    <br><span class="see"><a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a></span></dd>
+
+  <dt>Parameters (weights)</dt>
+  <dd>The numbers inside a model, up to hundreds of billions of them, that entirely determine its probabilities. They start random. Nobody sets them by hand.
+    <br><span class="see">Say it: "the dials." · <a href="../lessons/0002-where-the-probabilities-come-from.html">Lesson 2</a></span></dd>
+
+  <dt>Training</dt>
+  <dd>Adjusting the parameters, example by example, so the model's predictions get better. For an LLM: hide the next word, let the model guess, nudge every parameter toward the right answer, repeat.
+    <br><span class="see"><a href="../lessons/0002-where-the-probabilities-come-from.html">Lesson 2</a></span></dd>
+
+  <dt>Pretraining</dt>
+  <dd>The first and biggest stage of training: predicting the next word across an enormous amount of text. It produces a strong autocompleter that is not yet good at following instructions or answering questions.
+    <br><span class="see"><a href="../lessons/0002-where-the-probabilities-come-from.html">Lesson 2</a></span></dd>
+
+  <dt>Backpropagation</dt>
+  <dd>The algorithm that works out how much to nudge each parameter after each guess, so the right answer becomes more likely.
+    <br><span class="see"><a href="../lessons/0002-where-the-probabilities-come-from.html">Lesson 2</a></span></dd>
+
+  <dt>GPU</dt>
+  <dd>A computer chip that runs many calculations in parallel. It's what makes the enormous amount of computation in training possible.
+    <br><span class="see"><a href="../lessons/0002-where-the-probabilities-come-from.html">Lesson 2</a></span></dd>
+
+  <dt>Base model</dt>
+  <dd>A model that has only been pretrained. It continues text the way documents on the internet do, but isn't reliably helpful or good at following instructions.
+    <br><span class="see">Say it: "the raw autocompleter." · <a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a></span></dd>
+
+  <dt>Fine-tuning</dt>
+  <dd>Training a pretrained model further on new data, so it picks up that data's patterns. <strong>Supervised fine-tuning</strong> uses example assistant conversations written by people. It's the same next-word exercise with different text.
+    <br><span class="see"><a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a></span></dd>
+
+  <dt>RLHF (reinforcement learning from human feedback)</dt>
+  <dd>People rank several responses to the same prompt. A preference model learns those rankings, and reinforcement learning nudges the assistant toward responses it scores highly.
+    <br><span class="see"><a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a></span></dd>
+
+  <dt>Preference model (reward model)</dt>
+  <dd>A model trained to predict which of two responses people would prefer. It acts as an automatic judge during reinforcement learning.
+    <br><span class="see"><a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a></span></dd>
+
+  <dt>Constitutional AI / RLAIF</dt>
+  <dd>Anthropic's method of replacing much of the human ranking with AI feedback guided by a written list of principles (the "constitution"). RLAIF stands for reinforcement learning from AI feedback.
+    <br><span class="see"><a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a></span></dd>
+
+  <dt>HHH</dt>
+  <dd>Helpful, honest, harmless. Anthropic's framework for what a good assistant response is.
+    <br><span class="see"><a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a></span></dd>
+
+  <dt>Context window</dt>
+  <dd>All the text a model can see when writing a response: the system prompt, every message, documents, tool results, and the reply itself. It's the model's working memory, separate from what's frozen in its parameters. Measured in tokens, and up to 1M for most current Claude models.
+    <br><span class="see">Say it: "what's in front of it right now." · <a href="../lessons/0004-the-context-window.html">Lesson 4</a></span></dd>
+
+  <dt>Stateless</dt>
+  <dd>The model keeps nothing between requests. The app re-sends the whole conversation every turn. That re-reading is the only reason it "remembers" earlier messages.
+    <br><span class="see"><a href="../lessons/0004-the-context-window.html">Lesson 4</a></span></dd>
+
+  <dt>System prompt</dt>
+  <dd>Instructions the app gives the model, usually hidden from the user. It counts toward the context window like any other text.
+    <br><span class="see"><a href="../lessons/0004-the-context-window.html">Lesson 4</a></span></dd>
+
+  <dt>Context rot</dt>
+  <dd>Accuracy and recall get worse as the context grows longer. More context isn't automatically better.
+    <br><span class="see"><a href="../lessons/0004-the-context-window.html">Lesson 4</a></span></dd>
+
+  <dt>Lost in the middle</dt>
+  <dd>Models tend to use information at the start or end of a long input more reliably than information buried in the middle (Liu et al., 2023).
+    <br><span class="see"><a href="../lessons/0004-the-context-window.html">Lesson 4</a></span></dd>
+
+  <dt>Compaction</dt>
+  <dd>Summarizing earlier parts of a conversation so it can continue past the context limit. Details not kept in the summary are gone.
+    <br><span class="see"><a href="../lessons/0004-the-context-window.html">Lesson 4</a></span></dd>
+
+  <dt>Context engineering</dt>
+  <dd>Choosing what goes into the context window. The goal is "the smallest possible set of high-signal tokens" that gets the job done.
+    <br><span class="see"><a href="../lessons/0004-the-context-window.html">Lesson 4</a></span></dd>
+
+</dl>
+
+<nav class="lesson-nav">
+  <span><a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a> · <a href="../lessons/0002-where-the-probabilities-come-from.html">Lesson 2</a> · <a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a> · <a href="../lessons/0004-the-context-window.html">Lesson 4</a></span>
+  <span><a href="how-an-llm-is-made.html">How an LLM is made →</a></span>
+</nav>
+
+</article>
+</body>
+</html>

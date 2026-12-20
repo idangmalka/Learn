@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an LLM is made: The basics of AI</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .stage { display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.2rem 0.9rem; padding: 0.9rem 0; border-top: 1px solid var(--rule); }
+  .stage:last-of-type { border-bottom: 1px solid var(--rule); }
+  .stage .n { font-size: 1.8rem; line-height: 1; color: var(--accent); grid-row: span 3; }
+  .stage h3 { margin: 0; font-size: 1.15rem; }
+  .stage p { margin: 0; font-size: 0.98rem; }
+  .stage .out { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<article>
+
+<header class="lesson-head">
+  <p class="kicker">The basics of AI · Reference</p>
+  <h1>How an LLM is made</h1>
+  <p class="subtitle">From random numbers to a helpful assistant, in five stages</p>
+</header>
+
+<p class="keyline">Every stage uses the same machine: billions of parameters, nudged by training. What changes is the data or the feedback.</p>
+
+<div class="stage">
+  <span class="n">0</span>
+  <h3>Random parameters</h3>
+  <p>Billions of dials, set at random.</p>
+  <p class="out">Output: gibberish.</p>
+</div>
+
+<div class="stage">
+  <span class="n">1</span>
+  <h3>Pretraining</h3>
+  <p>Guess the next word across vast amounts of text. Backpropagation nudges every dial toward the right answer.</p>
+  <p class="out">Output: a <strong>base model</strong>. A powerful autocompleter that isn't yet good at following instructions.</p>
+</div>
+
+<div class="stage">
+  <span class="n">2</span>
+  <h3>Supervised fine-tuning</h3>
+  <p>The same exercise, but on example conversations written by people: a user asks, a helpful assistant answers.</p>
+  <p class="out">Output: a model whose most likely continuation is a helpful assistant's reply.</p>
+</div>
+
+<div class="stage">
+  <span class="n">3</span>
+  <h3>Preference model</h3>
+  <p>People rank two or more of the model's responses to the same prompt. A separate model learns to predict which one people would prefer. In Constitutional AI, an AI guided by written principles does much of the ranking (RLAIF).</p>
+  <p class="out">Output: an automatic judge of "better."</p>
+</div>
+
+<div class="stage">
+  <span class="n">4</span>
+  <h3>Reinforcement learning</h3>
+  <p>The assistant generates responses, the preference model scores them, and the dials are nudged toward higher scores.</p>
+  <p class="out">Output: the assistant you use. Aimed at helpful, honest, harmless (HHH).</p>
+</div>
+
+<h2>Three lines to remember</h2>
+<ul>
+  <li><strong>Nobody programs the knowledge.</strong> It ends up in the parameters because the patterns appear in the training text.</li>
+  <li><strong>Size alone doesn't give helpfulness.</strong> People preferred a 1.3B-parameter InstructGPT model over the 175B-parameter GPT-3.</li>
+  <li><strong>Pretraining supplies the knowledge. Fine-tuning and feedback shape how it's used.</strong></li>
+</ul>
+
+<h2>Sources</h2>
+<ul>
+  <li><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown, “Large Language Models explained briefly”</a></li>
+  <li><a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary</a>: pretraining, fine-tuning, RLHF, HHH</li>
+  <li><a href="https://arxiv.org/abs/2203.02155">Ouyang et al. 2022, InstructGPT</a></li>
+  <li><a href="https://arxiv.org/abs/2204.05862">Bai et al. 2022, Helpful and Harmless Assistant with RLHF</a></li>
+  <li><a href="https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback">Anthropic 2022, Constitutional AI</a></li>
+</ul>
+
+<nav class="lesson-nav">
+  <span><a href="../lessons/0002-where-the-probabilities-come-from.html">Lesson 2</a> · <a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a></span>
+  <span><a href="glossary.html">Glossary</a></span>
+</nav>
+
+</article>
+</body>
+</html>

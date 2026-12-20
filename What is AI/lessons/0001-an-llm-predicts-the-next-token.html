@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1: An LLM predicts the next token</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+
+<header class="lesson-head">
+  <p class="kicker">The basics of AI · Lesson 1 · about 15 minutes</p>
+  <h1>An LLM predicts the next token</h1>
+  <p class="subtitle">The one sentence that explains every chatbot you use</p>
+</header>
+
+<p>You use Claude, ChatGPT and other AI tools all the time. By the end of this lesson you'll be able to explain to anyone, in two sentences, what is actually happening when one of them answers you. Everything else in this course builds on that explanation.</p>
+
+<h2>The one sentence</h2>
+
+<p class="keyline">A large language model is a mathematical function that takes some text and gives a probability to every possible next piece of text.</p>
+
+<p>That's the whole idea. Grant Sanderson of 3Blue1Brown puts it as "a sophisticated mathematical function that predicts what word comes next for any piece of text."<span class="sn-ref"></span><span class="sidenote"><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown, “Large Language Models explained briefly”</a>. This is the primary source for this lesson.</span> It doesn't look up an answer or retrieve a stored reply. It predicts, one small piece at a time.</p>
+
+<p>Two words in that sentence do a lot of work: <em>piece</em> and <em>probability</em>.</p>
+
+<h2>The piece is a token, not a word</h2>
+
+<p>Models don't read letters or whole words. They read <strong>tokens</strong>: chunks of text that can be a whole word, part of a word, a single character, or even a byte.<span class="sn-ref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary, “Tokens”</a>.</span> Common words are usually one token. Rare words, names and many non-English words get split into several.</p>
+
+<p>As a rough rule of thumb, a token is a few characters of English. For earlier Claude models, Anthropic gives about 3.5 characters per token. Newer Claude models use a tokenizer that produces about 30% more tokens for the same text.<span class="sn-ref"></span><span class="sidenote">Same glossary entry. The exact count depends on the model and the language, which is why "tokens" (not words) are what AI usage is measured and billed in.</span></p>
+
+<div class="box">
+  <div class="box-label">Try it · 2 minutes</div>
+  <ol class="steps">
+    <li>Open <a href="https://tiktokenizer.vercel.app/">Tiktokenizer</a>, a tool that shows exactly how text splits into tokens.</li>
+    <li>Type a common sentence, like <code>The cat sat on the mat.</code> Count the tokens.</li>
+    <li>Now type your own full name, and then a long or unusual word such as <code>antidisestablishmentarianism</code>.</li>
+    <li>Notice which ones split into several pieces. Notice also that the space before a word usually belongs to the token.</li>
+  </ol>
+  <p>Tiktokenizer shows the tokenizer used by OpenAI's models. Claude's tokenizer splits text differently, but the idea is the same.</p>
+</div>
+
+<h2>The loop: predict, pick, append, repeat</h2>
+
+<p>A model only ever predicts <em>one</em> next token. A whole answer comes from running it in a loop:</p>
+
+<ol class="steps">
+  <li><strong>Predict.</strong> The model reads all the text so far and gives every possible next token a probability.</li>
+  <li><strong>Pick.</strong> One token is chosen from those probabilities.</li>
+  <li><strong>Append.</strong> That token is added to the end of the text.</li>
+  <li><strong>Repeat</strong> with the longer text, until the model produces a "stop" token.</li>
+</ol>
+
+<p>So how does that become a chat? The conversation is laid out like a script: a description of a helpful AI assistant, then your message, then the start of the assistant's line. The model predicts what the assistant says next, word by word.<span class="sn-ref"></span><span class="sidenote"><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown</a> describes a chatbot as repeatedly predicting the next word of a script that describes an AI assistant, then adding each predicted word to the script.</span> That is why answers appear word by word on your screen. You're watching the loop run.</p>
+
+<h2>The pick is random, on purpose</h2>
+
+<p>Here's the part most people get wrong. The model doesn't always pick the most likely token. It <em>samples</em>: it picks at random, weighted by the probabilities. Sanderson notes that letting less likely words through makes the output sound more natural, and that this is why "a given prompt typically gives a different answer each time it's run."<span class="sn-ref"></span><span class="sidenote"><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown, “Large Language Models explained briefly”</a>.</span></p>
+
+<p>A setting called <strong>temperature</strong> controls how adventurous the pick is. Low temperature sticks to the most likely tokens. High temperature lets unlikely ones through more often.<span class="sn-ref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary, “Temperature”</a>. It adds that even at temperature 0, outputs are not fully deterministic: identical inputs can still produce different outputs.</span> Try it below.</p>
+
+<div class="wide" style="max-width:720px"><div id="sim"></div></div>
+
+<div class="box">
+  <div class="box-label">Try it · 2 minutes</div>
+  <ol class="steps">
+    <li>At temperature <strong>1.0</strong>, press <em>Sample 20 times</em> twice. Most picks are " mat", but not all.</li>
+    <li>Press <em>Reset tally</em>, drag temperature to <strong>0</strong>, and sample 20 times. What happens?</li>
+    <li>Reset, drag it to <strong>2.0</strong>, and sample 20 times. Watch the bars flatten out and " moon" start to appear.</li>
+  </ol>
+</div>
+
+<p>You've now got the whole mechanism. What's still missing is where those probabilities come from: why does the model "know" that " mat" is likely and " moon" isn't? The answer is billions of tuned numbers called <em>parameters</em>, set by training on huge amounts of text. That's <a href="0002-where-the-probabilities-come-from.html">the next lesson</a>.</p>
+
+<h2>Check yourself</h2>
+
+<p>Answer from memory. Don't scroll up. Struggling to recall something is what makes it stick.</p>
+
+<div id="quiz"></div>
+
+<h2>Now explain it</h2>
+
+<div id="explain"></div>
+
+<div class="box source">
+  <div class="box-label">Watch next · 8 minutes</div>
+  <p><a href="https://www.3blue1brown.com/lessons/mini-llm"><strong>“Large Language Models explained briefly”</strong></a> by Grant Sanderson (3Blue1Brown). Originally made for the Computer History Museum. It's the clearest short explanation available, and it previews the next two lessons: parameters, training and RLHF.</p>
+</div>
+
+<div class="box ask">
+  <div class="box-label">Stuck? Ask your teacher</div>
+  <p>Anything unclear, or a "but what about…" question? Ask me in the chat. For example: "Why are tokens used instead of words?" or "If it just predicts the next token, how can it write working code?" Questions like these are often where the best learning happens.</p>
+</div>
+
+<nav class="lesson-nav">
+  <span>Reference: <a href="../reference/glossary.html">Glossary</a></span>
+  <span id="next">Next: <a href="0002-where-the-probabilities-come-from.html">Lesson 2, where the probabilities come from →</a></span>
+</nav>
+
+</article>
+
+<script src="../assets/next-token.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/explain.js"></script>
+<script>
+  NextToken.mount("#sim", {
+    context: "The cat sat on the",
+    tokens: [
+      [" mat", 0.42], [" floor", 0.18], [" couch", 0.12], [" bed", 0.09],
+      [" roof", 0.06], [" keyboard", 0.05], [" windowsill", 0.04], [" edge", 0.025], [" moon", 0.015]
+    ]
+  });
+
+  Quiz.mount("#quiz", [
+    {
+      q: "At each step, what does a language model actually produce?",
+      options: [
+        "Odds for each possible next token",
+        "One answer retrieved from a database",
+        "A full reply planned in advance",
+        "A search result copied from websites"
+      ],
+      answer: 0,
+      hint: "Think about the one sentence at the top of the lesson.",
+      why: "The model scores every token it knows. Picking one of them is a separate step."
+    },
+    {
+      q: "You ask the same question twice and get two different answers. Why?",
+      options: [
+        "The model learns from every new chat",
+        "Each server holds its own fact copy",
+        "Each next token is chosen at random",
+        "Your prompt is reworded before it's sent"
+      ],
+      answer: 2,
+      hint: "Look at what happens in the 'pick' step of the loop.",
+      why: "Each token is drawn at random, weighted by its probability, so two runs can take different paths. (The model doesn't change between your two questions. That's a common misconception.)"
+    },
+    {
+      q: "Roughly, what is a token?",
+      options: [
+        "One single letter of text",
+        "Exactly one complete English word",
+        "One full sentence of text",
+        "A common chunk of characters"
+      ],
+      answer: 3,
+      hint: "Remember what happened when you typed a long word into Tiktokenizer.",
+      why: "A token can be a whole word, part of a word, or a single character. In English, it averages a few characters."
+    },
+    {
+      q: "What does turning the temperature up do?",
+      options: [
+        "Makes the model know more facts",
+        "Picks less likely tokens more often",
+        "Lets the model read longer prompts",
+        "Makes responses arrive much more quickly"
+      ],
+      answer: 1,
+      hint: "Think back to what the bars did at 2.0 in the simulator.",
+      why: "Higher temperature flattens the probabilities, so unlikely tokens get picked more often. It changes how the model picks, not what it knows."
+    },
+    {
+      q: "How does a chatbot produce a whole paragraph?",
+      options: [
+        "Writes the whole answer at once",
+        "Picks a matching reply from templates",
+        "Generates a token, appends it, repeats",
+        "Searches the internet for similar chats"
+      ],
+      answer: 2,
+      hint: "There's a four-step loop in the middle of the lesson.",
+      why: "Predict, pick, append, repeat. Every answer is built one token at a time, which is why you see it appear word by word."
+    }
+  ]);
+
+  Explain.mount("#explain", {
+    key: "0001",
+    prompt: "A friend says: <em>“ChatGPT basically searches the internet and copies an answer, right?”</em> Correct them in two or three sentences, the way you'd say it out loud.",
+    checklist: [
+      "It <strong>predicts</strong> the next piece of text. It doesn't look up or copy an answer.",
+      "It works in <strong>tokens</strong>, chunks of text that are often smaller than words.",
+      "It gives <strong>probabilities</strong> to possible next tokens and picks one, partly at random.",
+      "It repeats this <strong>one token at a time</strong> to build the whole answer."
+    ],
+    model: "Not quite. It's really a giant prediction machine. It reads your message and works out how likely every possible next chunk of text is (these chunks are called tokens, and they're often pieces of words). It picks one, partly at random, adds it to the text, and does it again, one token at a time, until the answer is done. That's also why you can get a different answer if you ask the same question twice."
+  });
+</script>
+</body>
+</html>

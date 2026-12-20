@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2: Where the probabilities come from</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+
+<header class="lesson-head">
+  <p class="kicker">The basics of AI · Lesson 2 · about 15 minutes</p>
+  <h1>Where the probabilities come from</h1>
+  <p class="subtitle">Nobody programs what a model knows. It's tuned, one guess at a time.</p>
+</header>
+
+<p>In <a href="0001-an-llm-predicts-the-next-token.html">Lesson 1</a> you saw that a model gives every possible next token a probability and then picks one. But how does it "know" that " mat" is likely after <em>The cat sat on the</em>, and " moon" isn't? Nobody typed that in. By the end of this lesson you'll be able to explain where that knowledge comes from, and why the answer surprises most people.</p>
+
+<div class="box">
+  <div class="box-label">Warm-up · from memory</div>
+  <p style="margin-bottom:0">Before reading on, answer this without looking back. Retrieving what you learned a while ago is what moves it into long-term memory.</p>
+  <div id="warmup"></div>
+</div>
+
+<h2>A machine made of dials</h2>
+
+<p>Picture a huge machine covered in dials. Text goes in, and probabilities for the next token come out. Turn any dial and those probabilities shift slightly. Sanderson describes training as "tuning the dials on a really big machine," and notes that "the way that a language model behaves is entirely determined by these many different continuous values."<span class="sn-ref"></span><span class="sidenote"><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown, “Large Language Models explained briefly”</a>. This is the primary source for this lesson.</span></p>
+
+<p>Those dials are numbers called <strong>parameters</strong> (or <strong>weights</strong>). Large models "can have hundreds of billions of these parameters." That's what the "large" in large language model means.<span class="sn-ref"></span><span class="sidenote">Same source.</span></p>
+
+<p class="keyline">No one sets those dials by hand. They start out random, and training nudges them, over and over, until the model's guesses get good.</p>
+
+<p>With random dials the model "just outputs gibberish."<span class="sn-ref"></span><span class="sidenote">Same source: parameters "begin at random, meaning the model just outputs gibberish."</span> So where does the skill come from? From one simple, endlessly repeated exercise.</p>
+
+<h2>The exercise: guess the hidden word</h2>
+
+<p>Take a passage of real text. Hide its last word and feed in the rest. The model guesses. Then:</p>
+
+<ol class="steps">
+  <li><strong>Compare.</strong> How much probability did the model give the word that actually came next?</li>
+  <li><strong>Nudge.</strong> An algorithm called <strong>backpropagation</strong> works out how to adjust <em>every</em> dial slightly, so the true word becomes a bit more likely next time.<span class="sn-ref"></span><span class="sidenote"><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown</a>: “you pass in all but the last word from that example into the model”, then “an algorithm called backpropagation is then used to tweak all of the parameters.”</span></li>
+  <li><strong>Repeat</strong> with the next passage, an enormous number of times.</li>
+</ol>
+
+<p>This first stage is called <strong>pretraining</strong>. Its goal, in Sanderson's words, is "auto-completing a random passage of text from the internet."<span class="sn-ref"></span><span class="sidenote">Same source. Anthropic's <a href="https://platform.claude.com/docs/en/about-claude/glossary">glossary</a> defines pretraining the same way: training "on a large unlabeled corpus of text… to predict the next word."</span> You can run it yourself below.</p>
+
+<div class="wide" style="max-width:720px"><div id="train"></div></div>
+
+<div class="box">
+  <div class="box-label">Try it · 3 minutes</div>
+  <ol class="steps">
+    <li>Press <em>Train on 1 example</em> five times. Each time, read the line under the sentence: the probability before the nudge, and after it.</li>
+    <li>Press <em>Train on 50 examples</em> a few times. Watch the average probability for the right word climb, then level off.</li>
+    <li>Look at where the bars settle. Is " mat" ever 100%? Why not? (Hint: how often does each ending appear in the training text?)</li>
+    <li>Press <em>Start over</em> and do it again. The starting dials are different, but where do the bars end up?</li>
+  </ol>
+</div>
+
+<p>Two things are worth noticing. First, no rule like "cats sit on mats" was ever written down. The pattern ended up in the dials because it kept appearing in the text. Second, the model ends up <em>mirroring how often things appear in its training text</em>. " mat" never reaches 100%, because cats sit on floors and couches too.</p>
+
+<p>Real models do the same thing for every kind of pattern at once: grammar, facts, style, the structure of code. And they don't just memorize the passages. When training is done, the model "starts to make more reasonable predictions on text that it's never seen before."<span class="sn-ref"></span><span class="sidenote"><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown</a>.</span></p>
+
+<h2>The scale is hard to picture</h2>
+
+<p>The exercise is simple. The size of it isn't. Two numbers from Sanderson's lesson:</p>
+
+<ul>
+  <li><strong>Text:</strong> for a person to read the text used to train GPT-3, they "would need to read non-stop, 24-7, for over 2,600 years." Later models train on much more.<span class="sn-ref"></span><span class="sidenote"><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown</a>. GPT-3 is from 2020. Sanderson notes that larger models since, such as GPT-4, "train on much, much more data."</span></li>
+  <li><strong>Computation:</strong> even if you did "1,000,000,000 additions and multiplications every single second," training the largest models "will actually take you well over 100,000,000 years."<span class="sn-ref"></span><span class="sidenote">Same source.</span></li>
+</ul>
+
+<p>It only gets done because of <strong>GPUs</strong>: "special computer chips that are optimized for running many operations in parallel."<span class="sn-ref"></span><span class="sidenote">Same source.</span></p>
+
+<h2>What you get at the end</h2>
+
+<p>After pretraining you have a very good autocompleter. It is <em>not</em> yet a helpful assistant. Anthropic notes that pretrained models "are not inherently good at answering questions or following instructions."<span class="sn-ref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary, “Pretraining”</a>.</span> Ask one a question and it might just continue with more questions, as if it were writing a quiz page. How it becomes an assistant is <a href="0003-from-autocomplete-to-assistant.html">the next lesson</a>.</p>
+
+<h2>Check yourself</h2>
+
+<p>From memory. Some questions go back to Lesson 1.</p>
+
+<div id="quiz"></div>
+
+<h2>Now explain it</h2>
+
+<div id="explain"></div>
+
+<div class="box source">
+  <div class="box-label">Watch next</div>
+  <p><a href="https://www.3blue1brown.com/lessons/mini-llm"><strong>“Large Language Models explained briefly”</strong></a> (3Blue1Brown, 8 min). Rewatch it now, paying attention to the middle section on parameters and training. It will make much more sense the second time.</p>
+  <p>Going further: Andrej Karpathy's <a href="https://www.youtube.com/watch?v=zjkBMFhNj_g">“Intro to Large Language Models”</a> (1 hr, no maths, recorded Nov 2023). It's a former OpenAI and Tesla AI lead explaining pretraining for a general audience.</p>
+</div>
+
+<div class="box ask">
+  <div class="box-label">Stuck? Ask your teacher</div>
+  <p>Ask me anything in the chat. Good questions to try: "If it's just copying patterns from text, how can it solve a problem nobody has written about?", "Does the model keep learning from my chats?", or "What's actually inside one of those dials?"</p>
+</div>
+
+<nav class="lesson-nav">
+  <span><a href="0001-an-llm-predicts-the-next-token.html">← Lesson 1: An LLM predicts the next token</a></span>
+  <span>Reference: <a href="../reference/glossary.html">Glossary</a></span>
+  <span>Next: <a href="0003-from-autocomplete-to-assistant.html">Lesson 3, from autocomplete to assistant →</a></span>
+</nav>
+
+</article>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/train-sim.js"></script>
+<script src="../assets/explain.js"></script>
+<script>
+  Quiz.mount("#warmup", [
+    {
+      q: "Temperature is set to 2.0 instead of 0.5. What changes?",
+      options: [
+        "The model gains extra general knowledge",
+        "Unlikely tokens get picked more often",
+        "The model reads much longer prompts",
+        "Replies get generated noticeably faster now"
+      ],
+      answer: 1,
+      hint: "Temperature affects one step of the loop: predict, pick, append, repeat.",
+      why: "Temperature only changes the pick step: higher values flatten the probabilities."
+    }
+  ]);
+
+  TrainSim.mount("#train", {
+    prefix: "The cat sat on the",
+    data: [[" mat", 45], [" floor", 20], [" couch", 15], [" bed", 10], [" roof", 6], [" moon", 4]],
+    lr: 0.3
+  });
+
+  Quiz.mount("#quiz", [
+    {
+      q: "Why does a chatbot's reply appear on screen word by word?",
+      options: [
+        "Network speed limits the text display",
+        "Animation is added to seem humanlike",
+        "Each token depends on earlier ones",
+        "The server checks spelling before sending"
+      ],
+      answer: 2,
+      hint: "This one goes back to Lesson 1's generation loop.",
+      why: "Each new token is predicted from all the text so far, including the tokens just generated, so they come out one after another."
+    },
+    {
+      q: "Who sets the values of a model's parameters?",
+      options: [
+        "Engineers type them in by hand",
+        "Training nudges them, example by example",
+        "Users adjust them during every chat",
+        "They are copied from a dictionary"
+      ],
+      answer: 1,
+      hint: "Think about what happened to the dials in the simulator.",
+      why: "Nobody sets them by hand. They start random, and each training example nudges all of them a little."
+    },
+    {
+      q: "During pretraining, what is the model actually asked to do?",
+      options: [
+        "Answer questions written by expert teachers",
+        "Memorize a curated list of facts",
+        "Rank pairs of answers by quality",
+        "Guess the next word of text"
+      ],
+      answer: 3,
+      hint: "It's the same exercise you ran in the simulator.",
+      why: "Hide the next word, guess it, nudge the dials, repeat. That's all pretraining is."
+    },
+    {
+      q: "What does a model produce before any training at all?",
+      options: [
+        "Gibberish, because its dials are random",
+        "Short but accurate answers to questions",
+        "Exact copies of its training text",
+        "Polite refusals to every single request"
+      ],
+      answer: 0,
+      hint: "Where do the dials start?",
+      why: "The parameters start random, so the probabilities are meaningless and the output is gibberish."
+    },
+    {
+      q: "What does pretraining alone give you?",
+      options: [
+        "A helpful assistant that follows instructions",
+        "A searchable database of web pages",
+        "A model that autocompletes any text",
+        "A program with hand-written grammar rules"
+      ],
+      answer: 2,
+      hint: "Remember the last section: what is it good at, and what isn't it good at yet?",
+      why: "Pretraining makes an excellent autocompleter. Turning it into an assistant takes more training (Lesson 3)."
+    }
+  ]);
+
+  Explain.mount("#explain", {
+    key: "0002",
+    prompt: "A colleague asks: <em>“So who programmed ChatGPT to know that Paris is the capital of France?”</em> Answer in three or four sentences, the way you'd say it out loud.",
+    checklist: [
+      "<strong>Nobody</strong> programmed that fact in. There's no list of facts.",
+      "The model's behaviour is set by billions of numbers (<strong>parameters</strong>), which start out random.",
+      "Training means <strong>guessing the next word</strong> of real text, then nudging every parameter so the right word becomes more likely.",
+      "Repeated across an <strong>enormous</strong> amount of text, patterns like \"capital of France → Paris\" end up in the parameters."
+    ],
+    model: "Nobody did, exactly. The model is billions of numbers, called parameters, that start out random, so at first it produces nonsense. It was then shown huge amounts of text and kept being asked to guess the next word. After every guess, all the numbers were nudged slightly so the right word would be more likely next time. Text says \"the capital of France is Paris\" so often that the pattern ended up built into those numbers. Nobody ever wrote it down as a rule."
+  });
+</script>
+</body>
+</html>

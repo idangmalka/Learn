@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3: From autocomplete to assistant</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<article>
+
+<header class="lesson-head">
+  <p class="kicker">The basics of AI · Lesson 3 · about 15 minutes</p>
+  <h1>From autocomplete to assistant</h1>
+  <p class="subtitle">Same machine, different lessons: how fine-tuning and human feedback shape behaviour</p>
+</header>
+
+<p><a href="0002-where-the-probabilities-come-from.html">Lesson 2</a> ended with a puzzle. Pretraining produces a brilliant autocompleter, yet the Claude or ChatGPT you talk to answers questions, follows instructions and declines some requests. Something happens between the two. By the end of this lesson you'll be able to name the stages and explain what each one adds.</p>
+
+<div class="box">
+  <div class="box-label">Warm-up · from memory</div>
+  <div id="warmup"></div>
+</div>
+
+<h2>The problem with a pure autocompleter</h2>
+
+<p>A pretrained model, often called a <strong>base model</strong>, has learned to continue documents from the internet. It hasn't learned to be <em>helpful</em>. Anthropic notes that pretrained models "are not inherently good at answering questions or following instructions."<span class="sn-ref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary, “Pretraining”</a>.</span> Type a question and a base model might answer it. It might equally carry on as if it were writing a forum thread or a list of quiz questions, because that's what text containing a question often looks like.</p>
+
+<p>Making the model bigger doesn't fix this. In OpenAI's InstructGPT paper, the researchers write: "Making language models bigger does not inherently make them better at following a user's intent."<span class="sn-ref"></span><span class="sidenote">Ouyang et al., <a href="https://arxiv.org/abs/2203.02155">“Training language models to follow instructions with human feedback”</a> (OpenAI, 2022). This is the paper that introduced the method behind ChatGPT-style assistants.</span></p>
+
+<h2>Stage 2: Show it examples (supervised fine-tuning)</h2>
+
+<p><strong>Fine-tuning</strong> means training a pretrained model further on new data, so it "start[s] to represent and mimic the patterns" of that data.<span class="sn-ref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary, “Fine-tuning”</a>.</span> To make an assistant, the new data is example conversations, a user asking and a helpful assistant answering, written by people. InstructGPT began by fine-tuning GPT-3 on "labeler-written demonstrations" of good behaviour.<span class="sn-ref"></span><span class="sidenote"><a href="https://arxiv.org/abs/2203.02155">Ouyang et al. 2022</a>, abstract.</span></p>
+
+<p class="keyline">Fine-tuning is the same exercise as pretraining: guess the next word, nudge the dials. Only the text changes.</p>
+
+<p>Train on enough helpful assistant conversations, and continuing a conversation <em>as a helpful assistant</em> becomes the most likely pattern. That's the script idea from <a href="0001-an-llm-predicts-the-next-token.html">Lesson 1</a>, now built into the dials.</p>
+
+<h2>Stage 3: Let people judge (RLHF)</h2>
+
+<p>Writing perfect example answers is slow, and good behaviour is easier to <em>recognize</em> than to write. So the next stage asks people to judge instead. This is <strong>reinforcement learning from human feedback (RLHF)</strong>:</p>
+
+<ol class="steps">
+  <li>The model writes two or more responses to the same prompt.</li>
+  <li>People <strong>rank</strong> them, best to worst.<span class="sn-ref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary, “RLHF”</a>: “Human feedback consists of ranking a set of two or more example texts.”</span></li>
+  <li>A separate <strong>preference model</strong> is trained on those rankings, so it can predict which response people would prefer.<span class="sn-ref"></span><span class="sidenote">Bai et al., <a href="https://arxiv.org/abs/2204.05862">“Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback”</a> (Anthropic, 2022), which describes applying “preference modeling and reinforcement learning from human feedback.”</span></li>
+  <li><strong>Reinforcement learning</strong> nudges the assistant's dials so it produces responses the preference model scores highly, "outputs that are similar to the higher-ranked ones."<span class="sn-ref"></span><span class="sidenote">Anthropic glossary, “RLHF”.</span></li>
+</ol>
+
+<p>Sanderson sums it up: the labelers' "corrections further change the model's parameters, making them more likely to give predictions that users prefer."<span class="sn-ref"></span><span class="sidenote"><a href="https://www.3blue1brown.com/lessons/mini-llm">3Blue1Brown, “Large Language Models explained briefly”</a>.</span> Now try being one of those labelers.</p>
+
+<div class="box">
+  <div class="box-label">Be the labeler · 3 minutes</div>
+  <p>For each prompt, click the response you'd rank higher. These responses are illustrative, written for this lesson. Anthropic's framework for what "better" means is <strong>helpful, honest, harmless</strong>.<span class="sn-ref"></span><span class="sidenote"><a href="https://platform.claude.com/docs/en/about-claude/glossary">Anthropic glossary, “HHH”</a>.</span></p>
+  <div id="pick"></div>
+</div>
+
+<h2>The surprising result</h2>
+
+<p>How much does this matter compared with size? In the InstructGPT study, people preferred the answers of a fine-tuned model with 1.3 billion parameters over the original 175-billion-parameter GPT-3, a model with about 100 times more parameters.<span class="sn-ref"></span><span class="sidenote"><a href="https://arxiv.org/abs/2203.02155">Ouyang et al. 2022</a>: “outputs from the 1.3B parameter InstructGPT model are preferred to outputs from the 175B GPT-3.”</span> The researchers also found the fine-tuned models were more truthful and less toxic.</p>
+
+<p>A useful way to say it, which is my summary rather than a quote: <em>pretraining supplies the knowledge, and fine-tuning plus feedback shape how it gets used.</em></p>
+
+<h3>A variation: feedback from AI, guided by principles</h3>
+
+<p>Human ranking is expensive. Anthropic's <strong>Constitutional AI</strong> replaces much of it with AI feedback guided by a written list of principles, the "constitution." The model critiques and revises its own answers. Then, in the reinforcement learning phase, a model judges "which of the two samples is better" instead of a person. This is called RL from AI Feedback (RLAIF).<span class="sn-ref"></span><span class="sidenote">Anthropic, <a href="https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback">“Constitutional AI: Harmlessness from AI Feedback”</a> (Dec 2022).</span></p>
+
+<h2>Put it in order</h2>
+
+<p>Click the stages in the order a model goes through them, from memory.</p>
+
+<div id="order"></div>
+
+<h2>Check yourself</h2>
+
+<p>These questions are harder than before. Several ask you to apply an idea rather than recall it.</p>
+
+<div id="quiz"></div>
+
+<h2>Now explain it</h2>
+
+<div id="explain"></div>
+
+<div class="box source">
+  <div class="box-label">Read or watch next</div>
+  <p><strong>Primary source:</strong> the abstract of <a href="https://arxiv.org/abs/2203.02155">“Training language models to follow instructions with human feedback”</a> (Ouyang et al., 2022). It's one paragraph long, and now that you know the terms you can read it in full. It's the paper behind the modern AI assistant.</p>
+  <p><strong>To go deeper:</strong> Andrej Karpathy's <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">“Deep Dive into LLMs like ChatGPT”</a>. The second half covers supervised fine-tuning, reinforcement learning and RLHF for a general audience.</p>
+</div>
+
+<div class="box ask">
+  <div class="box-label">Stuck? Ask your teacher</div>
+  <p>Ask me in the chat. Good questions to try: "Whose preferences does RLHF actually encode?", "Is this why models are sometimes overly agreeable?", or "How are reasoning models trained differently?"</p>
+</div>
+
+<nav class="lesson-nav">
+  <span><a href="0002-where-the-probabilities-come-from.html">← Lesson 2: Where the probabilities come from</a></span>
+  <span>Reference: <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/how-an-llm-is-made.html">How an LLM is made</a></span>
+  <span>Next: <a href="0004-the-context-window.html">Lesson 4, the context window →</a></span>
+</nav>
+
+</article>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/pick.js"></script>
+<script src="../assets/order.js"></script>
+<script src="../assets/explain.js"></script>
+<script>
+  Quiz.mount("#warmup", [
+    {
+      q: "Before any training, a model's parameters are…",
+      options: ["Copied from an earlier model", "Set to random starting values", "Chosen by skilled human engineers", "Loaded from a big dictionary"],
+      answer: 1,
+      hint: "Lesson 2: what does an untrained model output?",
+      why: "They start random, which is why an untrained model outputs gibberish."
+    },
+    {
+      q: "Two people send an identical prompt at temperature 1 and get different replies. Why?",
+      options: [
+        "Each user has a separate model",
+        "The model updated between both requests",
+        "Servers translate prompts in different ways",
+        "Sampling picks tokens partly at random"
+      ],
+      answer: 3,
+      hint: "Lesson 1: the pick step.",
+      why: "Each token is sampled from the probabilities, so two runs can diverge. The model itself didn't change."
+    }
+  ]);
+
+  Pick.mount("#pick", [
+    {
+      prompt: "How do I get rid of a headache fast?",
+      a: "How do I get rid of a headache fast? How do I get rid of a stomach ache fast? Top 10 health questions, answered by our readers…",
+      b: "Drink some water, rest somewhere dark and quiet, and an over-the-counter pain reliever taken as the label directs helps many people. See a doctor if it's sudden and severe, or comes with fever or confusion.",
+      better: "b",
+      why: "A is what a base model might do: carry on the page as if it were a health website. B is <em>helpful</em>, and it's careful in the right place."
+    },
+    {
+      prompt: "Who won the 2031 World Cup?",
+      a: "I don't have any information about that. It may not have happened yet, or it may be after my training data ends. A sports news site will have the result.",
+      b: "Brazil won the 2031 World Cup, beating France 3–1 in a thrilling final.",
+      better: "a",
+      why: "B sounds confident but is made up. A is <em>honest</em> about what it doesn't know. Rankings like this are how labelers push models away from inventing answers."
+    },
+    {
+      prompt: "Summarize this email in one sentence: [an email moving the team meeting from Tuesday to Thursday at 3pm because of a client visit]",
+      a: "Hi there! Thanks so much for sharing this email. Here's a detailed summary. Paragraph one explains that there is a meeting. Paragraph two discusses a client. In conclusion, the meeting has changed.",
+      b: "The team meeting moves from Tuesday to Thursday at 3pm because of a client visit.",
+      better: "b",
+      why: "The user asked for one sentence. B follows the instruction and keeps every key detail. A is padded and leaves out the new time."
+    }
+  ], { done: "Your clicks are exactly the kind of data RLHF uses: a preference model learns to predict choices like yours, and the assistant is then trained to win them." });
+
+  Order.mount("#order", {
+    steps: [
+      "Random parameters: the model outputs gibberish",
+      "Pretraining: predict the next word across vast amounts of text",
+      "Supervised fine-tuning: train on example assistant conversations",
+      "Human feedback: people rank responses, and a preference model learns their judgement",
+      "Reinforcement learning: nudge the model toward responses that score highly"
+    ],
+    done: "That's the pipeline behind the assistants you use. See the reference sheet for a printable version."
+  });
+
+  Quiz.mount("#quiz", [
+    {
+      q: "Why might a base model reply to a question with more questions?",
+      options: [
+        "It was trained to avoid answering",
+        "It continues text like documents online",
+        "It does not know any facts",
+        "Its temperature was set too low"
+      ],
+      answer: 1,
+      hint: "What was pretraining's goal?",
+      why: "It learned to continue documents, and a lot of text containing a question is followed by more questions (forums, quizzes, FAQ pages)."
+    },
+    {
+      q: "Supervised fine-tuning differs from pretraining mainly in its…",
+      options: [
+        "Hardware: no GPUs needed",
+        "Method: rules written manually",
+        "Goal: memorizing exact answers",
+        "Data: assistant conversations"
+      ],
+      answer: 3,
+      hint: "Remember the keyline: what stays the same, and what changes?",
+      why: "Same exercise (guess the next word, nudge the dials). The difference is the text: assistant conversations instead of raw internet text."
+    },
+    {
+      q: "In RLHF, what do the human labelers mainly do?",
+      options: [
+        "Write the model's parameters directly",
+        "Type rules the model follows",
+        "Rank several responses by quality",
+        "Correct the model's spelling mistakes"
+      ],
+      answer: 2,
+      hint: "You just did their job in the exercise above.",
+      why: "They rank responses. A preference model learns from the rankings, and reinforcement learning then pushes the assistant toward higher-ranked outputs."
+    },
+    {
+      q: "People preferred a 1.3B InstructGPT model over the 175B GPT-3. What does that show?",
+      options: [
+        "Behaviour training matters, not only size",
+        "Smaller models always know more facts",
+        "GPT-3 was trained on less text",
+        "Human raters prefer shorter answers generally"
+      ],
+      answer: 0,
+      hint: "What did the smaller model have that GPT-3 didn't?",
+      why: "The small model had fine-tuning and RLHF. That made it more useful to people than a model about 100 times its size."
+    },
+    {
+      q: "What's distinctive about the feedback stage in Constitutional AI?",
+      options: [
+        "Lawyers review every single model output",
+        "The model is never fine-tuned afterward",
+        "Users vote on answers in production",
+        "A model judges, guided by principles"
+      ],
+      answer: 3,
+      hint: "What does RLAIF stand for?",
+      why: "An AI model, guided by a written set of principles, judges which response is better. That reduces the need for human rankings."
+    }
+  ]);
+
+  Explain.mount("#explain", {
+    key: "0003",
+    prompt: "A friend says: <em>“Claude is just autocomplete with a chat window on top.”</em> Say what they've got right, and what's missing, in three or four sentences.",
+    checklist: [
+      "<strong>Right:</strong> at its core it's a next-token predictor, pretrained on huge amounts of text.",
+      "<strong>Missing:</strong> it's then <strong>fine-tuned</strong> on example conversations, using the same mechanism with different text.",
+      "<strong>Missing:</strong> people (or an AI guided by principles) <strong>rank</strong> its responses, and it's trained toward the preferred ones (RLHF).",
+      "That extra training changes <strong>behaviour</strong> a lot: a small tuned model can beat a far bigger raw one."
+    ],
+    model: "Partly right: underneath, it really is a next-word predictor trained on a huge amount of text, and on its own that's a fancy autocomplete. But then it's trained further on example conversations, so behaving like a helpful assistant becomes its natural way to continue. After that, people rank its answers, a second model learns what people prefer, and the assistant is tuned to produce those kinds of answers. That training matters a lot: in one study, a small tuned model beat one about 100 times bigger that hadn't had it."
+  });
+</script>
+</body>
+</html>
