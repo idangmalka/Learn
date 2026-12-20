@@ -7,6 +7,8 @@
 - Learner got a perfect score on Lesson 2 too (2026-12-19). Lesson 3 is harder, with application questions. They haven't shared any written explanations yet.
 - 2026-12-19: Learner moved the workspace into "What is AI/". All paths are now relative to that folder.
 - Perfect score on Lesson 3 too. Lesson 4 has a context-window simulator (assets/context-sim.js).
+- Perfect score on Lesson 4. Lesson 5 is a diagnosis exercise interleaving every mechanism so far, with a new reference sheet: reference/ai-failure-modes.html.
+- Teaching note: the strawberry/letter-counting cause is contested in the research (Fu 2024 vs Cosma 2025). Present it as unsettled.
 - Each lesson opens with a warm-up question from an earlier lesson (spacing), and its quiz mixes in older questions.
 - Learner got a perfect score on Lesson 1 (2026-12-19). The pace is fine, and they may be ready to go faster.
 

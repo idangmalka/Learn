@@ -24,6 +24,12 @@
   Context rot, the attention budget, n² token relationships, "smallest possible set of high-signal tokens". Use for: the context lesson and later the agents lesson.
 - [Paper: "Lost in the Middle: How Language Models Use Long Contexts" (Liu et al., 2023)](https://arxiv.org/abs/2307.03172)
   Information in the middle of a long input is used less reliably. Use for: practical long-context advice.
+- [Article: "Why language models hallucinate" (OpenAI, Sept 2025)](https://openai.com/index/why-language-models-hallucinate/)
+  Hallucinations defined as "plausible but false statements". Covers why pretraining can't learn rare arbitrary facts, and how accuracy-only grading rewards guessing. Use for: the hallucination lesson.
+- [Docs: Anthropic, "Reduce hallucinations"](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)
+  Allow "I don't know", direct quotes, citations, best-of-N checks. Use for: practical mitigation.
+- [Paper: Fu et al., "Why Do LLMs Struggle to Count Letters?" (2024)](https://arxiv.org/abs/2412.18626) and [Cosma et al., "The Strawberry Problem" (2025)](https://arxiv.org/abs/2505.14172)
+  These disagree. Fu et al. say counting, not tokenization, is the bottleneck. Cosma et al. blame tokenization. Use for: teaching that "experts disagree" can be the honest answer.
 - [Tool: Tiktokenizer](https://tiktokenizer.vercel.app/)
   Paste text and see exactly how it splits into tokens. Use for: hands-on token exercises.
 - [Course: Hugging Face LLM Course](https://huggingface.co/learn/llm-course/chapter1/1)

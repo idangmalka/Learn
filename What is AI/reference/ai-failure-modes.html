@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI failure modes: The basics of AI</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  table.fm { width: 100%; border-collapse: collapse; font-size: 0.95rem; margin: 1.4rem 0; }
+  table.fm th { text-align: left; font-family: var(--sans); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 400; border-bottom: 2px solid var(--ink); padding: 0.4rem 0.6rem; }
+  table.fm td { vertical-align: top; padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--rule); line-height: 1.4; }
+  table.fm td:first-child { font-weight: 600; width: 22%; }
+  table.fm td .l { font-family: var(--sans); font-size: 0.72rem; color: var(--accent); display: block; margin-top: 0.2rem; font-weight: 400; }
+</style>
+</head>
+<body>
+<article>
+
+<header class="lesson-head">
+  <p class="kicker">The basics of AI · Reference</p>
+  <h1>AI failure modes</h1>
+  <p class="subtitle">Symptom → mechanism → fix. For explaining any "why did the AI do that?"</p>
+</header>
+
+<p class="keyline">Almost every AI failure traces back to one of four mechanisms: sampling, tokens, what training covered, or what's in the context.</p>
+
+<table class="fm wide" style="max-width:900px">
+  <thead><tr><th>Mechanism</th><th>Typical symptom</th><th>Why it happens</th><th>What helps</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Sampling<span class="l"><a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a></span></td>
+      <td>Same prompt, different answers. Usually right, occasionally wrong.</td>
+      <td>Each token is drawn at random from the probabilities, so one unlucky pick can send the answer down a wrong path.</td>
+      <td>Lower temperature (where you can set it). Run it several times and compare: inconsistency is a warning sign.</td>
+    </tr>
+    <tr>
+      <td>Tokens<span class="l"><a href="../lessons/0001-an-llm-predicts-the-next-token.html">Lesson 1</a> · <a href="../lessons/0005-why-models-make-things-up.html">Lesson 5</a></span></td>
+      <td>Fails at counting letters, spelling backwards, rhymes, letter-level puzzles.</td>
+      <td>The model sees chunks, not letters. Counting is a separate weakness too, and researchers disagree about which matters more.</td>
+      <td>Try asking it to spell the word out first, or to use code. Letter puzzles are a poor test of overall ability.</td>
+    </tr>
+    <tr>
+      <td>Training coverage<span class="l"><a href="../lessons/0002-where-the-probabilities-come-from.html">Lesson 2</a> · <a href="../lessons/0005-why-models-make-things-up.html">Lesson 5</a></span></td>
+      <td>Confident, specific, wrong: invented dates, citations, quotes, people. Doesn't know recent events.</td>
+      <td>Pretraining teaches what text looks like, not what's true. Rare facts can't be predicted from patterns. Grading that rewards guessing reinforces bluffing.</td>
+      <td>Permit "I don't know." Give it the sources. Ask for quotes and citations. Verify anything important.</td>
+    </tr>
+    <tr>
+      <td>Training behaviour<span class="l"><a href="../lessons/0003-from-autocomplete-to-assistant.html">Lesson 3</a></span></td>
+      <td>Rambles or continues the text instead of answering (base model). Odd habits picked up from feedback.</td>
+      <td>Behaviour comes from fine-tuning and feedback. The model does what the training signal rewarded.</td>
+      <td>Use an assistant (fine-tuned) model. Give clear instructions and examples.</td>
+    </tr>
+    <tr>
+      <td>Context<span class="l"><a href="../lessons/0004-the-context-window.html">Lesson 4</a></span></td>
+      <td>"Forgets" earlier details, ignores something buried in a long document, doesn't know you in a new chat.</td>
+      <td>The model is stateless and sees only the context window. Old messages get dropped or summarized. Long contexts degrade (context rot, lost in the middle).</td>
+      <td>Restate key facts near your question. Start fresh with a short summary. Paste only the relevant section.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Sources</h2>
+<ul>
+  <li>OpenAI, <a href="https://openai.com/index/why-language-models-hallucinate/">“Why language models hallucinate”</a> (2025)</li>
+  <li>Anthropic, <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations">“Reduce hallucinations”</a></li>
+  <li>Fu et al., <a href="https://arxiv.org/abs/2412.18626">“Why Do LLMs Struggle to Count Letters?”</a> (2024) · Cosma et al., <a href="https://arxiv.org/abs/2505.14172">“The Strawberry Problem”</a> (2025)</li>
+  <li>Anthropic, <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">“Context windows”</a> · Liu et al., <a href="https://arxiv.org/abs/2307.03172">“Lost in the Middle”</a> (2023)</li>
+</ul>
+
+<nav class="lesson-nav">
+  <span><a href="../lessons/0005-why-models-make-things-up.html">← Lesson 5</a></span>
+  <span><a href="glossary.html">Glossary</a> · <a href="how-an-llm-is-made.html">How an LLM is made</a></span>
+</nav>
+
+</article>
+</body>
+</html>
