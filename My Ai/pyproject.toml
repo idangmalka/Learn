@@ -1,0 +1,12 @@
+[project]
+name = "my-gpt"
+version = "0.1.0"
+description = "A small GPT, written from scratch, that writes like me"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.5",
+    "pyarrow>=26.0.1",
+    "regex>=2026.12.19",
+    "torch>=2.16.0",
+]
+
